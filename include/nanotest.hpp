@@ -37,12 +37,12 @@ constexpr bool EXCEPTIONS_ENABLED = false;
 
 namespace utils {
 
-[[noreturn]] void abort() noexcept {
+[[noreturn]] inline void abort() noexcept {
     // TODO: check compiler
     __builtin_trap();
 }
 
-constexpr void assert(const bool expression) noexcept {
+constexpr inline void assertion(const bool expression) noexcept {
     if (!expression) {
         abort();
     }
@@ -54,8 +54,8 @@ constexpr void assert(const bool expression) noexcept {
 /// \param destination - pointer to destination buffer.
 /// \param destinationSize - size of destination buffer.
 /// \return True if source CString was copied to destination buffer, false if destination buffer is too small.
-constexpr bool copyCString(const char* source, char* destination, unsigned int destinationSize) noexcept {
-    utils::assert(destinationSize > 0);
+constexpr inline bool copyCString(const char* source, char* destination, unsigned int destinationSize) noexcept {
+    utils::assertion(destinationSize > 0);
     while (destinationSize-- > 0) {
         *destination = *source;
         if (*source == '\0') {
@@ -147,7 +147,7 @@ inline TestRunner& TestRunner::get() noexcept {
 }
 
 inline void TestRunner::registerTest(Test* test) noexcept {
-    utils::assert(registeredTestsCount_ < MAX_TESTS_COUNT);
+    utils::assertion(registeredTestsCount_ < MAX_TESTS_COUNT);
     registeredTests_[registeredTestsCount_] = test;
     ++registeredTestsCount_;
 }
@@ -252,7 +252,8 @@ inline bool Test::run() noexcept {
     if (lhs != rhs) {                                                                                   \
         auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);                               \
         std::snprintf(failureMessage.message, nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                      "%s != %s, where\n    %s = %d\n    %s = %d\n", #lhs, #rhs, #lhs, lhs, #rhs, rhs); \
+                      "%s != %s, where\n    %s = %lld\n    %s = %lld\n", #lhs, #rhs, #lhs,              \
+                      static_cast<long long int>(lhs), #rhs, static_cast<long long int>(rhs));          \
         return;                                                                                         \
     }
 
@@ -260,8 +261,24 @@ inline bool Test::run() noexcept {
     if (lhs == rhs) {                                                                                   \
         auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);                               \
         std::snprintf(failureMessage.message, nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                      "%s == %s, where\n    %s = %d\n    %s = %d\n", #lhs, #rhs, #lhs, lhs, #rhs, rhs); \
+                      "%s == %s, where\n    %s = %lld\n    %s = %lld\n", #lhs, #rhs, #lhs,              \
+                      static_cast<long long int>(lhs), #rhs, static_cast<long long int>(rhs));          \
         return;                                                                                         \
+    }
+
+#define ASSERT_NO_THROW(statement)                                                                          \
+    {                                                                                                       \
+        bool exceptionThrown = false;                                                                       \
+        try {                                                                                               \
+            statement;                                                                                      \
+        } catch (...) {                                                                                     \
+            exceptionThrown = true;                                                                         \
+        }                                                                                                   \
+        if (exceptionThrown) {                                                                              \
+            auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);                               \
+            std::snprintf(failureMessage.message, nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
+                          "Statement: " #statement " thrown an exception");                                 \
+        }                                                                                                   \
     }
 
 #endif  // NANOTEST_HPP_INCLUDED
