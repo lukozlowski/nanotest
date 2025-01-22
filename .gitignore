@@ -26,6 +26,9 @@ dist/
 # JetBrains IDE
 .idea/
 
+# QtCreator IDE
+.qtcreator
+
 # Unit test reports
 TEST*.xml
 
