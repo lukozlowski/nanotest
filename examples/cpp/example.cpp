@@ -15,4 +15,20 @@ TEST(ExampleTests, FailedTest) {
     ASSERT_EQ(ten, definitelyNotTen);
 }
 
+struct SomeException {};
+
+void maybeThrowAnException(bool shouldThrow) {
+    if (shouldThrow) {
+        throw SomeException();
+    }
+}
+
+TEST(ExampleTests, NonthrowingPassedTest) {
+    ASSERT_NO_THROW(maybeThrowAnException(false));
+}
+
+TEST(ExampleTests, ThrowingFailedTest) {
+    ASSERT_NO_THROW(maybeThrowAnException(true));
+}
+
 NANOTEST_MAIN

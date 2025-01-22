@@ -357,14 +357,13 @@ inline int main(int argc, char** argv) {
     return;                                                                 \
   }
 
-#define ASSERT_EQ(lhs, rhs)                                                 \
-  if (lhs != rhs) {                                                         \
+#define ASSERT_FALSE(expression)                                            \
+  if (expression != false) {                                                \
     auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
     std::snprintf(failureMessage.message,                                   \
                   nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s != %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
+                  "%s != false, where\n    %s = %d\n", #expression,         \
+                  #expression, expression);                                 \
     return;                                                                 \
   }
 
