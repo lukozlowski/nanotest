@@ -389,6 +389,50 @@ inline int main(int argc, char** argv) {
     return;                                                                 \
   }
 
+#define ASSERT_LT(lhs, rhs)                                                 \
+  if (lhs >= rhs) {                                                         \
+    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
+    std::snprintf(failureMessage.message,                                   \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
+                  "%s >= %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
+                  static_cast<long long int>(rhs));                         \
+    return;                                                                 \
+  }
+
+#define ASSERT_LE(lhs, rhs)                                                 \
+  if (lhs > rhs) {                                                          \
+    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
+    std::snprintf(failureMessage.message,                                   \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
+                  "%s > %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,   \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
+                  static_cast<long long int>(rhs));                         \
+    return;                                                                 \
+  }
+
+#define ASSERT_GT(lhs, rhs)                                                 \
+  if (lhs <= rhs) {                                                         \
+    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
+    std::snprintf(failureMessage.message,                                   \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
+                  "%s <= %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
+                  static_cast<long long int>(rhs));                         \
+    return;                                                                 \
+  }
+
+#define ASSERT_GE(lhs, rhs)                                                 \
+  if (lhs < rhs) {                                                          \
+    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
+    std::snprintf(failureMessage.message,                                   \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
+                  "%s < %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,   \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
+                  static_cast<long long int>(rhs));                         \
+    return;                                                                 \
+  }
+
 #define ASSERT_NO_THROW(statement)                                            \
   {                                                                           \
     bool exceptionThrown = false;                                             \
