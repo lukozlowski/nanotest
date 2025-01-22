@@ -1,5 +1,5 @@
 /*******************************************************************************
-   Copyright 2024 Łukasz Kozłowski
+   Copyright 2024-2025 Łukasz Kozłowski
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -37,25 +37,25 @@ constexpr bool EXCEPTIONS_ENABLED = false;
 
 namespace utils {
 
-[[noreturn]] void abort() noexcept {
+[[noreturn]] inline void abort() noexcept {
     // TODO: check compiler
     __builtin_trap();
 }
 
-constexpr void assert(const bool expression) noexcept {
+constexpr inline void assertion(const bool expression) noexcept {
     if (!expression) {
         abort();
     }
 }
 
-/// \brief Copy at most maxLength chars from source to destination (incluind dUL terminator).
+/// @brief Copy at most maxLength chars from source to destination (including NULL terminator).
 ///         PRECONDITION: length of destination buffer > 0.
-/// \param source - pointer to source char array.
-/// \param destination - pointer to destination buffer.
-/// \param destinationSize - size of destination buffer.
-/// \return True if source CString was copied to destination buffer, false if destination buffer is too small.
-constexpr bool copyCString(const char* source, char* destination, unsigned int destinationSize) noexcept {
-    utils::assert(destinationSize > 0);
+/// @param source - pointer to source char array.
+/// @param destination - pointer to destination buffer.
+/// @param destinationSize - size of destination buffer.
+/// @return True if source CString was copied to destination buffer, false if destination buffer is too small.
+constexpr inline bool copyCString(const char* source, char* destination, size_t destinationSize) noexcept {
+    utils::assertion(destinationSize > 0);
     while (destinationSize-- > 0) {
         *destination = *source;
         if (*source == '\0') {
@@ -68,6 +68,41 @@ constexpr bool copyCString(const char* source, char* destination, unsigned int d
     return false;
 }
 
+/// @brief Check if two NULL terminated strings contains the same characters.
+/// @param string1 - pointer to first string.
+/// @param string2 - pointer to second string
+/// @return True if string1 and string2 are equal, otherwise false.
+constexpr inline bool areCStringsEqual(const char* string1, const char* string2) noexcept {
+    while (*string1 == *string2) {
+        if (*string1 == '\0') {
+            return true;
+        }
+        ++string1;
+        ++string2;
+    }
+    return false;
+}
+
+constexpr inline bool doCStringStartsWith(const char* string, const char* prefix) noexcept {
+    while (*prefix != '\0') {
+        if (*string != *prefix) {
+            return false;
+        }
+        ++string;
+        ++prefix;
+    }
+    return true;
+}
+
+constexpr inline size_t getCStringLength(const char* string) noexcept {
+    size_t result = 0;
+    while (*string != '\0') {
+        ++result;
+        ++string;
+    }
+    return result;
+}
+
 }  // namespace utils
 
 class Test;
@@ -78,7 +113,9 @@ public:
 
     void registerTest(Test* test) noexcept;
     void runAllTests() noexcept;
+    void runSingleTest(const char* qualifiedTestName) noexcept;
     void printSummary() const noexcept;
+    void printRegisteredTests() const noexcept;
     unsigned int getFailedTestsCount() const noexcept;
 
 private:
@@ -90,6 +127,8 @@ private:
     unsigned int failedTestsCount_ = 0;
 
     TestRunner() noexcept = default;
+
+    void run(Test& test) noexcept;
 };
 
 struct TestFailureMessage {
@@ -117,6 +156,8 @@ class Test {
 public:
     Test(const char* testSuiteName, const char* testName) noexcept;
 
+    const char* testSuiteName() const noexcept;
+    const char* testName() const noexcept;
     bool run() noexcept;
     virtual void testBody() noexcept(EXCEPTIONS_ENABLED) = 0;
 
@@ -124,8 +165,8 @@ protected:
     TestRunResult runResult_;
 
 private:
-    static inline constexpr unsigned int MAX_TESTSUITE_NAME_LENGTH = 50;
-    static inline constexpr unsigned int MAX_TEST_NAME_LENGTH = 100;
+    static inline constexpr size_t MAX_TESTSUITE_NAME_LENGTH = 64;
+    static inline constexpr size_t MAX_TEST_NAME_LENGTH = 128;
 
     char testSuiteName_[MAX_TESTSUITE_NAME_LENGTH];
     char testName_[MAX_TEST_NAME_LENGTH];
@@ -147,18 +188,28 @@ inline TestRunner& TestRunner::get() noexcept {
 }
 
 inline void TestRunner::registerTest(Test* test) noexcept {
-    utils::assert(registeredTestsCount_ < MAX_TESTS_COUNT);
+    utils::assertion(registeredTestsCount_ < MAX_TESTS_COUNT);
     registeredTests_[registeredTestsCount_] = test;
     ++registeredTestsCount_;
 }
 
 inline void TestRunner::runAllTests() noexcept {
     for (unsigned int i = 0; i < registeredTestsCount_; ++i) {
-        bool testPassed = registeredTests_[i]->run();
-        if (testPassed) {
-            ++passedTestsCount_;
-        } else {
-            ++failedTestsCount_;
+        run(*registeredTests_[i]);
+    }
+}
+
+inline void TestRunner::runSingleTest(const char* qualifiedTestName) noexcept {
+    for (unsigned int i = 0; i < registeredTestsCount_; ++i) {
+        Test& test = *registeredTests_[i];
+        if (utils::doCStringStartsWith(qualifiedTestName, test.testSuiteName())) {
+            size_t testSuiteNameLength = utils::getCStringLength(test.testSuiteName());
+            if (qualifiedTestName[testSuiteNameLength] == '.') {
+                const char* testName = qualifiedTestName + testSuiteNameLength + 1;
+                if (utils::areCStringsEqual(testName, test.testName())) {
+                    run(test);
+                }
+            }
         }
     }
 }
@@ -172,14 +223,37 @@ inline void TestRunner::printSummary() const noexcept {
     }
 }
 
+inline void TestRunner::printRegisteredTests() const noexcept {
+    for (unsigned int i = 0; i < registeredTestsCount_; ++i) {
+        std::printf("%s.%s\n", registeredTests_[i]->testSuiteName(), registeredTests_[i]->testName());
+    }
+}
+
 inline unsigned int TestRunner::getFailedTestsCount() const noexcept {
     return failedTestsCount_;
+}
+
+inline void TestRunner::run(Test& test) noexcept {
+    bool testPassed = test.run();
+    if (testPassed) {
+        ++passedTestsCount_;
+    } else {
+        ++failedTestsCount_;
+    }
 }
 
 inline Test::Test(const char* testSuiteName, const char* testName) noexcept {
     utils::copyCString(testSuiteName, testSuiteName_, MAX_TESTSUITE_NAME_LENGTH);
     utils::copyCString(testName, testName_, MAX_TEST_NAME_LENGTH);
     TestRunner::get().registerTest(this);
+}
+
+inline const char* Test::testSuiteName() const noexcept {
+    return testSuiteName_;
+}
+
+inline const char* Test::testName() const noexcept {
+    return testName_;
 }
 
 inline bool Test::run() noexcept {
@@ -206,6 +280,34 @@ inline bool Test::run() noexcept {
     }
 }
 
+inline int main(int argc, char** argv) {
+    if (argc == 1) {
+        nanotest::TestRunner& testRunner = nanotest::TestRunner::get();
+        testRunner.runAllTests();
+        testRunner.printSummary();
+        return testRunner.getFailedTestsCount();
+    } else if ((argc == 2) && (utils::areCStringsEqual("--list-tests", argv[1]))) {
+        nanotest::TestRunner::get().printRegisteredTests();
+        return 0;
+    } else if ((argc == 3) && (utils::areCStringsEqual("--run-test", argv[1]))) {
+        nanotest::TestRunner& testRunner = nanotest::TestRunner::get();
+        testRunner.runSingleTest(argv[2]);
+        testRunner.printSummary();
+        return testRunner.getFailedTestsCount();
+    }
+    std::printf("Usage: %s [OPTION]\n", argv[0]);
+    std::printf("Run all registered tests.\n\n");
+    std::printf("Options:\n");
+    std::printf("  --list-tests      print names of all registered tests\n");
+    std::printf("                    (in format TestSuiteName.TestName)\n");
+    std::printf("  --run-test NAME   run single test \n");
+    std::printf("                    (NAME in format TestSuiteName.TestName)\n");
+    std::printf("Exit status:\n");
+    std::printf("  0 if OK (all tests passed),\n");
+    std::printf("  > 0 if some tests failed (exit status = number of failed tests).\n");
+    return 0;
+}
+
 }  // namespace nanotest
 
 #define TEST(test_suite_name, test_case_name)                                                             \
@@ -224,12 +326,9 @@ inline bool Test::run() noexcept {
     nanotest::TestRunner::get().runAllTests(); \
     nanotest::TestRunner::get().printSummary();
 
-#define NANOTEST_MAIN                                   \
-    int main(int, char**) {                             \
-        auto& testRunner = nanotest::TestRunner::get(); \
-        testRunner.runAllTests();                       \
-        testRunner.printSummary();                      \
-        return testRunner.getFailedTestsCount();        \
+#define NANOTEST_MAIN                      \
+    int main(int argc, char** argv) {      \
+        return nanotest::main(argc, argv); \
     }
 
 #define ASSERT_TRUE(expression)                                                                         \
@@ -252,7 +351,8 @@ inline bool Test::run() noexcept {
     if (lhs != rhs) {                                                                                   \
         auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);                               \
         std::snprintf(failureMessage.message, nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                      "%s != %s, where\n    %s = %d\n    %s = %d\n", #lhs, #rhs, #lhs, lhs, #rhs, rhs); \
+                      "%s != %s, where\n    %s = %lld\n    %s = %lld\n", #lhs, #rhs, #lhs,              \
+                      static_cast<long long int>(lhs), #rhs, static_cast<long long int>(rhs));          \
         return;                                                                                         \
     }
 
@@ -260,8 +360,24 @@ inline bool Test::run() noexcept {
     if (lhs == rhs) {                                                                                   \
         auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);                               \
         std::snprintf(failureMessage.message, nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                      "%s == %s, where\n    %s = %d\n    %s = %d\n", #lhs, #rhs, #lhs, lhs, #rhs, rhs); \
+                      "%s == %s, where\n    %s = %lld\n    %s = %lld\n", #lhs, #rhs, #lhs,              \
+                      static_cast<long long int>(lhs), #rhs, static_cast<long long int>(rhs));          \
         return;                                                                                         \
+    }
+
+#define ASSERT_NO_THROW(statement)                                                                          \
+    {                                                                                                       \
+        bool exceptionThrown = false;                                                                       \
+        try {                                                                                               \
+            statement;                                                                                      \
+        } catch (...) {                                                                                     \
+            exceptionThrown = true;                                                                         \
+        }                                                                                                   \
+        if (exceptionThrown) {                                                                              \
+            auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);                               \
+            std::snprintf(failureMessage.message, nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
+                          "Statement: " #statement " thrown an exception");                                 \
+        }                                                                                                   \
     }
 
 #endif  // NANOTEST_HPP_INCLUDED
