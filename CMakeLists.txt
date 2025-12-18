@@ -11,4 +11,6 @@ add_library( NanoTest INTERFACE ${SOURCES} )
 
 target_include_directories( NanoTest INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include )
 
-add_subdirectory( examples/cpp )
+if( WITH_EXAMPLES )
+    add_subdirectory( examples/cpp )
+endif()
