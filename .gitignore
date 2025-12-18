@@ -29,6 +29,9 @@ dist/
 # QtCreator IDE
 .qtcreator
 
+# CMake build dir
+build/
+
 # Unit test reports
 TEST*.xml
 
