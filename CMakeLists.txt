@@ -9,4 +9,3 @@ set( SOURCES
 
 add_library( NanoTest INTERFACE ${SOURCES} )
 
-add_subdirectory( examples/cpp )
