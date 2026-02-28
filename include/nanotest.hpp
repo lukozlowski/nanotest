@@ -16,16 +16,16 @@
 
 #ifndef __cplusplus
 #error This version of NanoTest should be used to test C++ code. For C version include "nanotest.h".
-#endif  // __cplusplus
+#endif // __cplusplus
 
 #ifndef NANOTEST_HPP_INCLUDED
 #define NANOTEST_HPP_INCLUDED
 
 #ifdef NANOTEST_NO_STD_LIB
 #error Not implemented.
-#else  // NANOTEST_NO_STD_LIB
+#else // NANOTEST_NO_STD_LIB
 #include <cstdio>
-#endif  // NANOTEST_NO_STD_LIB
+#endif // NANOTEST_NO_STD_LIB
 
 namespace nanotest {
 
@@ -56,8 +56,7 @@ constexpr inline void assertion(const bool expression) noexcept {
 /// @param destinationSize - size of destination buffer.
 /// @return True if source CString was copied to destination buffer, false if
 /// destination buffer is too small.
-constexpr inline bool copyCString(const char* source,
-                                  char* destination,
+constexpr inline bool copyCString(const char *source, char *destination,
                                   size_t destinationSize) noexcept {
   utils::assertion(destinationSize > 0);
   while (destinationSize-- > 0) {
@@ -76,8 +75,8 @@ constexpr inline bool copyCString(const char* source,
 /// @param string1 - pointer to first string.
 /// @param string2 - pointer to second string
 /// @return True if string1 and string2 are equal, otherwise false.
-constexpr inline bool areCStringsEqual(const char* string1,
-                                       const char* string2) noexcept {
+constexpr inline bool areCStringsEqual(const char *string1,
+                                       const char *string2) noexcept {
   while (*string1 == *string2) {
     if (*string1 == '\0') {
       return true;
@@ -88,8 +87,8 @@ constexpr inline bool areCStringsEqual(const char* string1,
   return false;
 }
 
-constexpr inline bool doCStringStartsWith(const char* string,
-                                          const char* prefix) noexcept {
+constexpr inline bool doCStringStartsWith(const char *string,
+                                          const char *prefix) noexcept {
   while (*prefix != '\0') {
     if (*string != *prefix) {
       return false;
@@ -100,7 +99,7 @@ constexpr inline bool doCStringStartsWith(const char* string,
   return true;
 }
 
-constexpr inline size_t getCStringLength(const char* string) noexcept {
+constexpr inline size_t getCStringLength(const char *string) noexcept {
   size_t result = 0;
   while (*string != '\0') {
     ++result;
@@ -109,32 +108,32 @@ constexpr inline size_t getCStringLength(const char* string) noexcept {
   return result;
 }
 
-}  // namespace utils
+} // namespace utils
 
 class Test;
 
 class TestRunner {
- public:
-  static TestRunner& get() noexcept;
+public:
+  static TestRunner &get() noexcept;
 
-  void registerTest(Test* test) noexcept;
+  void registerTest(Test *test) noexcept;
   void runAllTests() noexcept;
-  void runSingleTest(const char* qualifiedTestName) noexcept;
+  void runSingleTest(const char *qualifiedTestName) noexcept;
   void printSummary() const noexcept;
   void printRegisteredTests() const noexcept;
   unsigned int getFailedTestsCount() const noexcept;
 
- private:
+private:
   static inline constexpr unsigned int MAX_TESTS_COUNT = 100;
 
   unsigned int registeredTestsCount_ = 0;
-  Test* registeredTests_[MAX_TESTS_COUNT];
+  Test *registeredTests_[MAX_TESTS_COUNT];
   unsigned int passedTestsCount_ = 0;
   unsigned int failedTestsCount_ = 0;
 
   TestRunner() noexcept = default;
 
-  void run(Test& test) noexcept;
+  void run(Test &test) noexcept;
 };
 
 struct TestFailureMessage {
@@ -144,34 +143,34 @@ struct TestFailureMessage {
 };
 
 class TestRunResult {
- public:
+public:
   constexpr TestRunResult() noexcept = default;
 
-  constexpr TestFailureMessage& testFailed(const char* fileName,
+  constexpr TestFailureMessage &testFailed(const char *fileName,
                                            unsigned int lineNumber) noexcept;
   constexpr bool isFailed() const noexcept;
 
- private:
+private:
   TestFailureMessage failureMessage_;
-  const char* fileName_ = nullptr;
+  const char *fileName_ = nullptr;
   unsigned int lineNumber_ = 0;
 
   friend class Test;
 };
 
 class Test {
- public:
-  Test(const char* testSuiteName, const char* testName) noexcept;
+public:
+  Test(const char *testSuiteName, const char *testName) noexcept;
 
-  const char* testSuiteName() const noexcept;
-  const char* testName() const noexcept;
+  const char *testSuiteName() const noexcept;
+  const char *testName() const noexcept;
   bool run() noexcept;
   virtual void testBody() noexcept(EXCEPTIONS_ENABLED) = 0;
 
- protected:
+protected:
   TestRunResult runResult_;
 
- private:
+private:
   static inline constexpr size_t MAX_TESTSUITE_NAME_LENGTH = 64;
   static inline constexpr size_t MAX_TEST_NAME_LENGTH = 128;
 
@@ -179,9 +178,9 @@ class Test {
   char testName_[MAX_TEST_NAME_LENGTH];
 };
 
-constexpr inline TestFailureMessage& TestRunResult::testFailed(
-    const char* fileName,
-    unsigned int lineNumber) noexcept {
+constexpr inline TestFailureMessage &
+TestRunResult::testFailed(const char *fileName,
+                          unsigned int lineNumber) noexcept {
   fileName_ = fileName;
   lineNumber_ = lineNumber;
   return failureMessage_;
@@ -192,12 +191,12 @@ constexpr inline bool TestRunResult::isFailed() const noexcept {
          failureMessage_.message[0] != '\0';
 }
 
-inline TestRunner& TestRunner::get() noexcept {
+inline TestRunner &TestRunner::get() noexcept {
   static TestRunner instance;
   return instance;
 }
 
-inline void TestRunner::registerTest(Test* test) noexcept {
+inline void TestRunner::registerTest(Test *test) noexcept {
   utils::assertion(registeredTestsCount_ < MAX_TESTS_COUNT);
   registeredTests_[registeredTestsCount_] = test;
   ++registeredTestsCount_;
@@ -209,14 +208,14 @@ inline void TestRunner::runAllTests() noexcept {
   }
 }
 
-inline void TestRunner::runSingleTest(const char* qualifiedTestName) noexcept {
+inline void TestRunner::runSingleTest(const char *qualifiedTestName) noexcept {
   for (unsigned int i = 0; i < registeredTestsCount_; ++i) {
-    Test& test = *registeredTests_[i];
+    Test &test = *registeredTests_[i];
     if (utils::doCStringStartsWith(qualifiedTestName, test.testSuiteName())) {
       size_t testSuiteNameLength =
           utils::getCStringLength(test.testSuiteName());
       if (qualifiedTestName[testSuiteNameLength] == '.') {
-        const char* testName = qualifiedTestName + testSuiteNameLength + 1;
+        const char *testName = qualifiedTestName + testSuiteNameLength + 1;
         if (utils::areCStringsEqual(testName, test.testName())) {
           run(test);
         }
@@ -245,7 +244,7 @@ inline unsigned int TestRunner::getFailedTestsCount() const noexcept {
   return failedTestsCount_;
 }
 
-inline void TestRunner::run(Test& test) noexcept {
+inline void TestRunner::run(Test &test) noexcept {
   bool testPassed = test.run();
   if (testPassed) {
     ++passedTestsCount_;
@@ -254,19 +253,17 @@ inline void TestRunner::run(Test& test) noexcept {
   }
 }
 
-inline Test::Test(const char* testSuiteName, const char* testName) noexcept {
+inline Test::Test(const char *testSuiteName, const char *testName) noexcept {
   utils::copyCString(testSuiteName, testSuiteName_, MAX_TESTSUITE_NAME_LENGTH);
   utils::copyCString(testName, testName_, MAX_TEST_NAME_LENGTH);
   TestRunner::get().registerTest(this);
 }
 
-inline const char* Test::testSuiteName() const noexcept {
+inline const char *Test::testSuiteName() const noexcept {
   return testSuiteName_;
 }
 
-inline const char* Test::testName() const noexcept {
-  return testName_;
-}
+inline const char *Test::testName() const noexcept { return testName_; }
 
 inline bool Test::run() noexcept {
   std::printf("Running test %s.%s...\n", testSuiteName_, testName_);
@@ -292,9 +289,9 @@ inline bool Test::run() noexcept {
   }
 }
 
-inline int main(int argc, char** argv) {
+inline int main(int argc, char **argv) {
   if (argc == 1) {
-    nanotest::TestRunner& testRunner = nanotest::TestRunner::get();
+    nanotest::TestRunner &testRunner = nanotest::TestRunner::get();
     testRunner.runAllTests();
     testRunner.printSummary();
     return testRunner.getFailedTestsCount();
@@ -303,7 +300,7 @@ inline int main(int argc, char** argv) {
     nanotest::TestRunner::get().printRegisteredTests();
     return 0;
   } else if ((argc == 3) && (utils::areCStringsEqual("--run-test", argv[1]))) {
-    nanotest::TestRunner& testRunner = nanotest::TestRunner::get();
+    nanotest::TestRunner &testRunner = nanotest::TestRunner::get();
     testRunner.runSingleTest(argv[2]);
     testRunner.printSummary();
     return testRunner.getFailedTestsCount();
@@ -322,131 +319,129 @@ inline int main(int argc, char** argv) {
   return 0;
 }
 
-}  // namespace nanotest
+} // namespace nanotest
 
-#define TEST(test_suite_name, test_case_name)                                 \
-  namespace nanotest {                                                        \
-  namespace tests {                                                           \
-  class Test_##test_suite_name##_##test_case_name : public ::nanotest::Test { \
-   public:                                                                    \
-    Test_##test_suite_name##_##test_case_name() noexcept                      \
-        : Test(#test_suite_name, #test_case_name) {}                          \
-    void testBody() noexcept(::nanotest::EXCEPTIONS_ENABLED) override;        \
-  } Test_##test_suite_name##_##test_case_name##_instance;                     \
-  }                                                                           \
-  }                                                                           \
-  void nanotest::tests::Test_##test_suite_name##_##test_case_name::           \
+#define TEST(test_suite_name, test_case_name)                                  \
+  namespace nanotest {                                                         \
+  namespace tests {                                                            \
+  class Test_##test_suite_name##_##test_case_name : public ::nanotest::Test {  \
+  public:                                                                      \
+    Test_##test_suite_name##_##test_case_name() noexcept                       \
+        : Test(#test_suite_name, #test_case_name) {}                           \
+    void testBody() noexcept(::nanotest::EXCEPTIONS_ENABLED) override;         \
+  } Test_##test_suite_name##_##test_case_name##_instance;                      \
+  }                                                                            \
+  }                                                                            \
+  void nanotest::tests::Test_##test_suite_name##_##test_case_name::            \
       testBody() noexcept(nanotest::EXCEPTIONS_ENABLED)
 
-#define RUN_ALL_TESTS                        \
-  nanotest::TestRunner::get().runAllTests(); \
+#define RUN_ALL_TESTS                                                          \
+  nanotest::TestRunner::get().runAllTests();                                   \
   nanotest::TestRunner::get().printSummary();
 
-#define NANOTEST_MAIN                  \
-  int main(int argc, char** argv) {    \
-    return nanotest::main(argc, argv); \
+#define NANOTEST_MAIN                                                          \
+  int main(int argc, char **argv) { return nanotest::main(argc, argv); }
+
+#define ASSERT_TRUE(expression)                                                \
+  if ((expression) != true) {                                                  \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s != true, where\n    %s = %d\n", #expression,             \
+                  #expression, expression);                                    \
+    return;                                                                    \
   }
 
-#define ASSERT_TRUE(expression)                                             \
-  if (expression != true) {                                                 \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s != true, where\n    %s = %d\n", #expression,          \
-                  #expression, expression);                                 \
-    return;                                                                 \
+#define ASSERT_FALSE(expression)                                               \
+  if ((expression) != false) {                                                 \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s != false, where\n    %s = %d\n", #expression,            \
+                  #expression, expression);                                    \
+    return;                                                                    \
   }
 
-#define ASSERT_FALSE(expression)                                            \
-  if (expression != false) {                                                \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s != false, where\n    %s = %d\n", #expression,         \
-                  #expression, expression);                                 \
-    return;                                                                 \
+#define ASSERT_EQ(lhs, rhs)                                                    \
+  if (lhs != rhs) {                                                            \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s != %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,     \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,           \
+                  static_cast<long long int>(rhs));                            \
+    return;                                                                    \
   }
 
-#define ASSERT_EQ(lhs, rhs)                                                 \
-  if (lhs != rhs) {                                                         \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s != %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
-    return;                                                                 \
+#define ASSERT_NE(lhs, rhs)                                                    \
+  if (lhs == rhs) {                                                            \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s == %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,     \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,           \
+                  static_cast<long long int>(rhs));                            \
+    return;                                                                    \
   }
 
-#define ASSERT_NE(lhs, rhs)                                                 \
-  if (lhs == rhs) {                                                         \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s == %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
-    return;                                                                 \
+#define ASSERT_LT(lhs, rhs)                                                    \
+  if (lhs >= rhs) {                                                            \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s >= %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,     \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,           \
+                  static_cast<long long int>(rhs));                            \
+    return;                                                                    \
   }
 
-#define ASSERT_LT(lhs, rhs)                                                 \
-  if (lhs >= rhs) {                                                         \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s >= %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
-    return;                                                                 \
+#define ASSERT_LE(lhs, rhs)                                                    \
+  if (lhs > rhs) {                                                             \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s > %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,      \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,           \
+                  static_cast<long long int>(rhs));                            \
+    return;                                                                    \
   }
 
-#define ASSERT_LE(lhs, rhs)                                                 \
-  if (lhs > rhs) {                                                          \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s > %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,   \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
-    return;                                                                 \
+#define ASSERT_GT(lhs, rhs)                                                    \
+  if (lhs <= rhs) {                                                            \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s <= %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,     \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,           \
+                  static_cast<long long int>(rhs));                            \
+    return;                                                                    \
   }
 
-#define ASSERT_GT(lhs, rhs)                                                 \
-  if (lhs <= rhs) {                                                         \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s <= %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,  \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
-    return;                                                                 \
+#define ASSERT_GE(lhs, rhs)                                                    \
+  if (lhs < rhs) {                                                             \
+    auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);          \
+    std::snprintf(failureMessage.message,                                      \
+                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,    \
+                  "%s < %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,      \
+                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,           \
+                  static_cast<long long int>(rhs));                            \
+    return;                                                                    \
   }
 
-#define ASSERT_GE(lhs, rhs)                                                 \
-  if (lhs < rhs) {                                                          \
-    auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-    std::snprintf(failureMessage.message,                                   \
-                  nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                  "%s < %s, where\n    %s = %lld\n    %s = %lld\n", #lhs,   \
-                  #rhs, #lhs, static_cast<long long int>(lhs), #rhs,        \
-                  static_cast<long long int>(rhs));                         \
-    return;                                                                 \
+#define ASSERT_NO_THROW(statement)                                             \
+  {                                                                            \
+    bool exceptionThrown = false;                                              \
+    try {                                                                      \
+      statement;                                                               \
+    } catch (...) {                                                            \
+      exceptionThrown = true;                                                  \
+    }                                                                          \
+    if (exceptionThrown) {                                                     \
+      auto &failureMessage = runResult_.testFailed(__FILE__, __LINE__);        \
+      std::snprintf(failureMessage.message,                                    \
+                    nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH,  \
+                    "Statement: " #statement " thrown an exception");          \
+    }                                                                          \
   }
 
-#define ASSERT_NO_THROW(statement)                                            \
-  {                                                                           \
-    bool exceptionThrown = false;                                             \
-    try {                                                                     \
-      statement;                                                              \
-    } catch (...) {                                                           \
-      exceptionThrown = true;                                                 \
-    }                                                                         \
-    if (exceptionThrown) {                                                    \
-      auto& failureMessage = runResult_.testFailed(__FILE__, __LINE__);       \
-      std::snprintf(failureMessage.message,                                   \
-                    nanotest::TestFailureMessage::MAX_FAILURE_MESSAGE_LENGTH, \
-                    "Statement: " #statement " thrown an exception");         \
-    }                                                                         \
-  }
-
-#endif  // NANOTEST_HPP_INCLUDED
+#endif // NANOTEST_HPP_INCLUDED
